@@ -12,6 +12,13 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
+/**
+ * Pruebas de interfaz de la calculadora con Compose.
+ *
+ * Pulsan las teclas reales localizadas por `testTag` y comprueban el texto del
+ * display. Necesitan emulador o dispositivo y se ejecutan con
+ * `./gradlew :app:connectedDebugAndroidTest`.
+ */
 @RunWith(AndroidJUnit4::class)
 class CalculadoraScreenTest {
     @get:Rule

@@ -10,7 +10,24 @@ import es.murgitic.calculadoraapp.ui.screens.seleccionarOperacion
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
+/**
+ * Pruebas unitarias de la lógica de la calculadora.
+ *
+ * No necesitan emulador ni Compose: trabajan directamente con
+ * [CalculadoraEstado] y las funciones puras. Son la forma más rápida de
+ * comprobar los casos límite (división entre cero, decimales, encadenado,
+ * límite de dígitos) antes de probar la interfaz.
+ *
+ * Se ejecutan con `./gradlew :app:testDebugUnitTest`.
+ */
 class CalculadoraEstadoTest {
+    /**
+     * Escribe un número carácter a carácter, como haría el usuario.
+     *
+     * @param estado Estado de partida.
+     * @param texto Número que se quiere introducir; puede contener un punto.
+     * @return Estado resultante tras introducir todos los caracteres.
+     */
     private fun numero(estado: CalculadoraEstado, texto: String): CalculadoraEstado =
         texto.fold(estado) { actual, caracter ->
             if (caracter == '.') introducirDecimal(actual) else introducirDigito(actual, caracter.toString())

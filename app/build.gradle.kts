@@ -1,6 +1,11 @@
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.dokka)
+}
+
+dokka {
+    moduleName.set("Calculadora AP205")
 }
 
 android {

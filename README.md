@@ -83,6 +83,31 @@ previews en el tema y en una `Surface`, y todas las previews duplican la versió
 clara y oscura. También hay previews del display con error y de la pantalla con
 una operación en curso.
 
+## Documentación
+
+El código está documentado con **KDoc**, el equivalente a Javadoc en Kotlin.
+Cada clase, enum y función pública explica qué hace, qué recibe, qué devuelve y
+los casos especiales; los comentarios están pensados para que sirvan de guía al
+alumnado.
+
+La documentación HTML se genera con **Dokka** (ya configurado en
+`app/build.gradle.kts`):
+
+```bash
+./gradlew :app:dokkaGenerateHtml
+```
+
+El resultado queda en `app/build/dokka/html/index.html`. Ábrelo con el navegador
+desde IntelliJ (clic derecho sobre el archivo → *Open In* → *Browser*) o visita
+la URL que muestra Gradle al terminar.
+
+En Dokka 2.x la tarea es `dokkaGenerateHtml`; la antigua `dokkaHtml` está
+deshabilitada. La carpeta `build/` está ignorada por Git, así que regenerar la
+documentación no ensucia el repositorio.
+
+Si Gradle no arranca, comprueba en IntelliJ que el *Gradle JVM* es JDK 17:
+*Settings* → *Build, Execution, Deployment* → *Build Tools* → *Gradle*.
+
 ## Pruebas realizadas
 
 **Emulador:** Pixel 6a con API 35 (Android 15).

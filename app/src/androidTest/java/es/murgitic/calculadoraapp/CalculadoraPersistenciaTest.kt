@@ -9,6 +9,13 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
+/**
+ * Pruebas de conservación del estado al recrear la actividad.
+ *
+ * `recreate()` simula un giro de pantalla o un cambio de configuración: la
+ * actividad se destruye y se vuelve a crear. Si el estado no estuviera en
+ * `rememberSaveable`, el display volvería a `"0"`.
+ */
 @RunWith(AndroidJUnit4::class)
 class CalculadoraPersistenciaTest {
     @get:Rule

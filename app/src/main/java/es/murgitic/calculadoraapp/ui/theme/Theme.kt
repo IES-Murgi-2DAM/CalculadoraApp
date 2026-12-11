@@ -33,6 +33,24 @@ private val LightColorScheme = lightColorScheme(
     */
 )
 
+/**
+ * Tema visual de la aplicación.
+ *
+ * Es el tema generado por Android Studio con Material 3. Se mantiene sin
+ * personalizar, tal como pide el enunciado. Desde Android 12 usa el color
+ * dinámico del sistema; en versiones anteriores emplea los esquemas morados
+ * por defecto.
+ *
+ * Los componentes no escriben colores literales: leen `MaterialTheme.colorScheme`
+ * y, por tanto, se adaptan solos al modo claro, al modo oscuro y al color
+ * dinámico.
+ *
+ * @param darkTheme Usa el esquema oscuro. Por defecto sigue la configuración
+ *   del sistema.
+ * @param dynamicColor Usa los colores del fondo de pantalla en Android 12 o
+ *   superior. Las previews lo desactivan para que el resultado sea estable.
+ * @param content Contenido al que se aplica el tema.
+ */
 @Composable
 fun CalculadoraAppTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
