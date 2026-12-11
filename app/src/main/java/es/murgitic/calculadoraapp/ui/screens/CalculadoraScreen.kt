@@ -19,7 +19,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -32,40 +31,57 @@ import es.murgitic.calculadoraapp.ui.components.TecladoCalculadora
 import es.murgitic.calculadoraapp.ui.preview.PreviewApp
 import es.murgitic.calculadoraapp.ui.theme.Dimens
 
-private val CalculadoraEstadoSaver = listSaver<CalculadoraEstado, String>(
-    save = {
-        listOf(
-            it.display,
-            it.primerOperando ?: "",
-            it.operacion?.name ?: "",
-            it.nuevaEntrada.toString(),
-            it.error?.name ?: ""
-        )
-    },
-    restore = {
-        CalculadoraEstado(
-            display = it[0],
-            primerOperando = it[1].ifEmpty { null },
-            operacion = it[2].takeIf(String::isNotEmpty)?.let(Operacion::valueOf),
-            nuevaEntrada = it[3].toBoolean(),
-            error = it[4].takeIf(String::isNotEmpty)?.let(ErrorCalculadora::valueOf)
-        )
-    }
-)
-
 @Composable
 fun CalculadoraScreen() {
-    var estado by rememberSaveable(stateSaver = CalculadoraEstadoSaver) {
-        mutableStateOf(CalculadoraEstado())
+    var display by rememberSaveable { mutableStateOf("0") }
+    var primerOperando by rememberSaveable { mutableStateOf("") }
+    var operacion by rememberSaveable { mutableStateOf("") }
+    var nuevaEntrada by rememberSaveable { mutableStateOf(false) }
+    var error by rememberSaveable { mutableStateOf("") }
+
+    fun guardarEstado(nuevo: CalculadoraEstado) {
+        display = nuevo.display
+        primerOperando = nuevo.primerOperando ?: ""
+        operacion = nuevo.operacion?.name ?: ""
+        nuevaEntrada = nuevo.nuevaEntrada
+        error = nuevo.error?.name ?: ""
+    }
+
+    val estado = CalculadoraEstado(
+        display = display,
+        primerOperando = if (primerOperando == "") null else primerOperando,
+        operacion = if (operacion == "") null else Operacion.valueOf(operacion),
+        nuevaEntrada = nuevaEntrada,
+        error = if (error == "") null else ErrorCalculadora.valueOf(error)
+    )
+
+    fun onDigito(digito: String) {
+        guardarEstado(introducirDigito(estado, digito))
+    }
+
+    fun onDecimal() {
+        guardarEstado(introducirDecimal(estado))
+    }
+
+    fun onOperacion(nuevaOperacion: Operacion) {
+        guardarEstado(seleccionarOperacion(estado, nuevaOperacion))
+    }
+
+    fun onIgual() {
+        guardarEstado(calcularResultado(estado))
+    }
+
+    fun onBorrar() {
+        guardarEstado(CalculadoraEstado())
     }
 
     CalculadoraContenido(
         estado = estado,
-        onDigito = { estado = introducirDigito(estado, it) },
-        onDecimal = { estado = introducirDecimal(estado) },
-        onOperacion = { estado = seleccionarOperacion(estado, it) },
-        onIgual = { estado = calcularResultado(estado) },
-        onBorrar = { estado = CalculadoraEstado() }
+        onDigito = ::onDigito,
+        onDecimal = ::onDecimal,
+        onOperacion = ::onOperacion,
+        onIgual = ::onIgual,
+        onBorrar = ::onBorrar
     )
 }
 
@@ -99,7 +115,13 @@ private fun CalculadoraContenido(
                         horizontalArrangement = Arrangement.spacedBy(Dimens.espacioGrande),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        DisplayCalculadora(estado, Modifier.weight(1f))
+                        DisplayCalculadora(
+                            display = estado.display,
+                            primerOperando = estado.primerOperando,
+                            operacion = estado.operacion,
+                            error = estado.error,
+                            modifier = Modifier.weight(1f)
+                        )
                         TecladoCalculadora(
                             onDigito = onDigito,
                             onDecimal = onDecimal,
@@ -125,7 +147,12 @@ private fun CalculadoraContenido(
                         color = MaterialTheme.colorScheme.primary
                     )
                     Column(verticalArrangement = Arrangement.spacedBy(Dimens.espacioMediano)) {
-                        DisplayCalculadora(estado)
+                        DisplayCalculadora(
+                            display = estado.display,
+                            primerOperando = estado.primerOperando,
+                            operacion = estado.operacion,
+                            error = estado.error
+                        )
                         TecladoCalculadora(
                             onDigito = onDigito,
                             onDecimal = onDecimal,

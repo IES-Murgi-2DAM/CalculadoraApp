@@ -29,4 +29,21 @@ class CalculadoraPersistenciaTest {
         pulsar("×", "2", "=")
         composeTestRule.onNodeWithTag("display").assertTextEquals("40")
     }
+
+    @Test
+    fun laOperacionPendienteSobreviveAlGiro() {
+        pulsar("1", "2", "+", "8")
+        composeTestRule.activityRule.scenario.recreate()
+        composeTestRule.onNodeWithTag("display").assertTextEquals("8")
+        pulsar("=")
+        composeTestRule.onNodeWithTag("display").assertTextEquals("20")
+    }
+
+    @Test
+    fun trasUnResultadoElSiguienteDigitoEmpiezaDeNuevo() {
+        pulsar("1", "2", "+", "8", "=")
+        composeTestRule.activityRule.scenario.recreate()
+        pulsar("4")
+        composeTestRule.onNodeWithTag("display").assertTextEquals("4")
+    }
 }

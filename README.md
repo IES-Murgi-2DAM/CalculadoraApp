@@ -23,6 +23,14 @@ Jetpack Compose y Material 3, sin navegación ni listas de datos.
   el texto del display, el primer operando, la operación pendiente, una bandera
   de «nueva entrada» y un posible error. Los componentes hijos solo reciben
   datos y lambdas, por lo que no tienen estado propio.
+- **Props mínimas:** `DisplayCalculadora` recibe únicamente los cuatro datos que
+  pinta (`display`, `primerOperando`, `operacion` y `error`), no el estado
+  completo. `TecladoCalculadora` solo recibe eventos. El contenedor conserva el
+  estado y lo distribuye.
+- **Eventos con nombre:** la pantalla define `onDigito`, `onDecimal`,
+  `onOperacion`, `onIgual` y `onBorrar`. La vista recibe esas funciones, no
+  lambdas con lógica. El cálculo sigue en funciones puras separadas, así que la
+  UI solo presenta el estado y emite eventos.
 - **Distribución:** cuadrícula de cuatro columnas, con los números a la
   izquierda y los operadores en la columna derecha. En la primera fila se sitúan
   borrar, división entera, resto y división. Es una distribución simétrica que
@@ -37,10 +45,11 @@ Jetpack Compose y Material 3, sin navegación ni listas de datos.
 - **División por cero:** el display muestra «No se puede dividir entre cero» en
   color de error. La app no se cierra y el siguiente dígito inicia un cálculo
   nuevo.
-- **Giro de pantalla y segundo plano:** el estado se guarda con
-  `rememberSaveable` y un `Saver` propio, así que se conserva al girar, al
-  cambiar de configuración y al volver desde segundo plano. En horizontal la
-  pantalla pasa a dos columnas.
+- **Giro de pantalla y segundo plano:** cada dato del estado se guarda con un
+  `rememberSaveable` simple (display, primer operando, operación, nueva entrada
+  y error); al volver se reconstruye `CalculadoraEstado`. Así se conserva al
+  girar, al cambiar de configuración y al volver desde segundo plano. En
+  horizontal la pantalla pasa a dos columnas.
 - **Colores y formas:** todos los colores, tipografías y formas proceden de
   `MaterialTheme`. Los números usan `surfaceContainerHighest`, los operadores
   `secondaryContainer` y las acciones `primary`.
@@ -83,10 +92,11 @@ una operación en curso.
 - `CalculadoraEstadoTest` (JVM, 4 casos): seis operaciones, encadenado,
   sustitución de operador, división por cero con recuperación, decimales,
   límite de dígitos e igual sin operador. Resultado: 4 de 4 correctas.
-- `CalculadoraScreenTest` y `CalculadoraPersistenciaTest` (Compose, 5 casos):
+- `CalculadoraScreenTest` y `CalculadoraPersistenciaTest` (Compose, 7 casos):
   estado inicial, suma, seis operaciones, encadenado, dos operadores seguidos,
   división por cero, borrar, decimales y conservación del estado al recrear la
-  actividad. Resultado: 5 de 5 correctas.
+  actividad, incluida una operación pendiente y el inicio de un número nuevo
+  tras un resultado. Resultado: 7 de 7 correctas.
 
 | Comprobación | Resultado | Observaciones |
 |---|---|---|
@@ -127,3 +137,6 @@ una operación en curso.
   vertical, si la pantalla es muy corta, la columna es desplazable.
 - Las previews no coincidían entre claro y oscuro por el color dinámico. Se
   añadió el parámetro `dynamicColor = false` en `PreviewApp`.
+- Se empezó guardando el estado con `listSaver`, pero se sustituyó por varios
+  `rememberSaveable` simples para no depender de una API de guardado que no se
+  había trabajado.

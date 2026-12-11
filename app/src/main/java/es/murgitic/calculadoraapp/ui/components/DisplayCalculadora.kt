@@ -15,17 +15,27 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import es.murgitic.calculadoraapp.R
 import es.murgitic.calculadoraapp.ui.preview.PreviewApp
-import es.murgitic.calculadoraapp.ui.screens.CalculadoraEstado
 import es.murgitic.calculadoraapp.ui.screens.ErrorCalculadora
 import es.murgitic.calculadoraapp.ui.screens.Operacion
 import es.murgitic.calculadoraapp.ui.theme.Dimens
 
 @Composable
-fun DisplayCalculadora(estado: CalculadoraEstado, modifier: Modifier = Modifier) {
-    val texto = when (estado.error) {
+fun DisplayCalculadora(
+    display: String,
+    primerOperando: String?,
+    operacion: Operacion?,
+    error: ErrorCalculadora?,
+    modifier: Modifier = Modifier
+) {
+    val texto = when (error) {
         ErrorCalculadora.DIVISION_POR_CERO -> stringResource(R.string.error_division_cero)
         ErrorCalculadora.RESULTADO_NO_REPRESENTABLE -> stringResource(R.string.error_resultado)
-        null -> estado.display
+        null -> display
+    }
+    val expresion = if (operacion != null && primerOperando != null) {
+        "$primerOperando ${operacion.simbolo}"
+    } else {
+        " "
     }
     Surface(
         modifier = modifier.fillMaxWidth(),
@@ -35,7 +45,7 @@ fun DisplayCalculadora(estado: CalculadoraEstado, modifier: Modifier = Modifier)
     ) {
         Column(modifier = Modifier.padding(Dimens.espacioMediano)) {
             Text(
-                text = estado.operacion?.let { "${estado.primerOperando} ${it.simbolo}" } ?: " ",
+                text = expresion,
                 modifier = Modifier.fillMaxWidth(),
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -46,8 +56,8 @@ fun DisplayCalculadora(estado: CalculadoraEstado, modifier: Modifier = Modifier)
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag("display"),
-                style = if (estado.error == null) MaterialTheme.typography.displaySmall else MaterialTheme.typography.titleLarge,
-                color = if (estado.error == null) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.error,
+                style = if (error == null) MaterialTheme.typography.displaySmall else MaterialTheme.typography.titleLarge,
+                color = if (error == null) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.error,
                 textAlign = TextAlign.End,
                 maxLines = 2,
                 softWrap = true
@@ -60,7 +70,12 @@ fun DisplayCalculadora(estado: CalculadoraEstado, modifier: Modifier = Modifier)
 @Composable
 fun DisplayLightPreview() {
     PreviewApp {
-        DisplayCalculadora(CalculadoraEstado(display = "25.5", primerOperando = "12", operacion = Operacion.SUMA))
+        DisplayCalculadora(
+            display = "25.5",
+            primerOperando = "12",
+            operacion = Operacion.SUMA,
+            error = null
+        )
     }
 }
 
@@ -68,6 +83,11 @@ fun DisplayLightPreview() {
 @Composable
 fun DisplayDarkPreview() {
     PreviewApp {
-        DisplayCalculadora(CalculadoraEstado(error = ErrorCalculadora.DIVISION_POR_CERO))
+        DisplayCalculadora(
+            display = "0",
+            primerOperando = null,
+            operacion = null,
+            error = ErrorCalculadora.DIVISION_POR_CERO
+        )
     }
 }
