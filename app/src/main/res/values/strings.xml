@@ -1,3 +1,6 @@
 <resources>
-    <string name="app_name">CalculadoraApp</string>
+    <string name="app_name">Calculadora</string>
+    <string name="borrar">C</string>
+    <string name="error_division_cero">No se puede dividir entre cero</string>
+    <string name="error_resultado">Resultado demasiado grande</string>
 </resources>

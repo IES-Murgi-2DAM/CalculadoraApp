@@ -1,0 +1,32 @@
+package es.murgitic.calculadoraapp
+
+import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performClick
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+
+@RunWith(AndroidJUnit4::class)
+class CalculadoraPersistenciaTest {
+    @get:Rule
+    val composeTestRule = createAndroidComposeRule<MainActivity>()
+
+    private fun pulsar(vararg teclas: String) {
+        teclas.forEach { composeTestRule.onNodeWithTag("tecla_$it").performClick() }
+    }
+
+    @Test
+    fun elEstadoSobreviveAlGiro() {
+        pulsar("1", "2", "+", "8", "=")
+        composeTestRule.onNodeWithTag("display").assertTextEquals("20")
+
+        composeTestRule.activityRule.scenario.recreate()
+
+        composeTestRule.onNodeWithTag("display").assertTextEquals("20")
+        pulsar("×", "2", "=")
+        composeTestRule.onNodeWithTag("display").assertTextEquals("40")
+    }
+}
